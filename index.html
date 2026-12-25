@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>LevelCraft — Spirit Level & Clinometer | Bubble centre, kaam perfect</title>
+<meta name="description" content="LevelCraft turns your phone into a carpenter's spirit level and clinometer: live bubble vial from the motion sensor, degrees, slope %, mm per metre, roof pitch, target-angle mode, calibration and saved measurements.">
+<meta property="og:title" content="LevelCraft — Spirit Level & Clinometer">
+<meta property="og:description" content="Bubble centre, kaam perfect. Live sensor level, slope and roof-pitch readouts, calibration, target mode and saved measurements.">
+<meta property="og:type" content="website">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='2' y='18' width='60' height='28' rx='4' fill='%23f2b705'/%3E%3Crect x='14' y='24' width='36' height='16' rx='8' fill='%23cfe86b'/%3E%3Ccircle cx='32' cy='32' r='6' fill='%23fffbe8'/%3E%3Cpath d='M26 24v16M38 24v16' stroke='%231a1a18' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="brand-mark" aria-hidden="true"><i></i></span><div><strong>LEVELCRAFT</strong><small>SPIRIT LEVEL · CLINOMETER · No. 72</small></div></div>
+  <span class="stamp" id="modeStamp">SIMULATION</span>
+</header>
+
+<main>
+  <section class="hero reveal">
+    <p class="kicker">WORKSHOP TOOL · PHONE SENSOR</p>
+    <h1>Bubble centre,<br>kaam perfect.</h1>
+    <p class="sub">Shelf, photo frame, ramp ya roof — phone ko surface pe rakho aur asli bubble vial dekho. Sensor na mile to vial ko drag karke practice karo.</p>
+    <div class="hero-actions">
+      <button class="btn primary" id="sensorBtn" type="button">📐 Sensor chalu karo</button>
+      <button class="btn" id="calibrateBtn" type="button">◎ Zero calibrate</button>
+      <button class="btn" id="holdBtn" type="button" aria-pressed="false">❚❚ Hold</button>
+    </div>
+    <p class="hint" id="sensorHint">Desktop pe simulation mode hai — vial drag karo ya sliders ghumao. Phone pe “Sensor chalu karo” dabao, permission do, phir phone ko flat rakho.</p>
+  </section>
+
+  <section class="tool reveal" aria-label="Spirit level tool">
+    <div class="endcap left" aria-hidden="true"></div>
+    <div class="beam">
+      <div class="rivet tl"></div><div class="rivet tr"></div><div class="rivet bl"></div><div class="rivet br"></div>
+      <div class="beam-label">LEVELCRAFT&nbsp;&nbsp;·&nbsp;&nbsp;600&nbsp;mm&nbsp;&nbsp;·&nbsp;&nbsp;0.5&nbsp;mm/m</div>
+      <div class="vial-wrap">
+        <div class="vial" id="vial" role="slider" tabindex="0" aria-label="Bubble vial. Drag, or use left and right arrow keys, to simulate tilt." aria-valuemin="-15" aria-valuemax="15" aria-valuenow="2.4">
+          <div class="liquid"></div>
+          <div class="bubble" id="bubble"></div>
+          <div class="mark m1"></div><div class="mark m2"></div>
+          <div class="vial-glare"></div>
+        </div>
+        <div class="vial-scale" aria-hidden="true"><span>-10°</span><span>-5°</span><span>0</span><span>+5°</span><span>+10°</span></div>
+      </div>
+      <div class="verdict" id="verdict" aria-live="polite">—</div>
+    </div>
+    <div class="endcap right" aria-hidden="true"></div>
+  </section>
+
+  <section class="readouts reveal" aria-label="Measurements">
+    <article class="plate big"><small>ROLL · SIDE TILT</small><strong><span id="rollVal">0.0</span>°</strong><span id="rollDir">—</span></article>
+    <article class="plate"><small>PITCH · FRONT TILT</small><strong><span id="pitchVal">0.0</span>°</strong><span>clinometer</span></article>
+    <article class="plate"><small>SLOPE</small><strong><span id="slopeVal">0.0</span>%</strong><span id="mmVal">0 mm / metre</span></article>
+    <article class="plate"><small>ROOF PITCH</small><strong><span id="pitch12Val">0.0</span>/12</strong><span id="ratioVal">1 : ∞</span></article>
+  </section>
+
+  <section class="grid">
+    <article class="panel reveal">
+      <h2><span>01</span> Clinometer arc</h2>
+      <svg id="arcSvg" viewBox="0 0 320 190" role="img" aria-label="Clinometer arc showing current angle">
+        <path d="M30 165 A135 135 0 0 1 290 165" fill="none" stroke="#3a3a34" stroke-width="14"/>
+        <path id="arcFill" d="M30 165 A135 135 0 0 1 290 165" fill="none" stroke="#f2b705" stroke-width="14" stroke-dasharray="0 999"/>
+        <g id="arcTicks" font-family="monospace" font-size="10" fill="#8f8a7a"></g>
+        <line id="needle" x1="160" y1="165" x2="160" y2="48" stroke="#f5f0df" stroke-width="4" stroke-linecap="round"/>
+        <circle cx="160" cy="165" r="10" fill="#f2b705" stroke="#1a1a18" stroke-width="3"/>
+        <text id="arcText" x="160" y="150" text-anchor="middle" font-family="monospace" font-weight="bold" font-size="22" fill="#f5f0df">0.0°</text>
+      </svg>
+      <div class="sliders">
+        <label>Roll simulate <input type="range" id="rollSlider" min="-15" max="15" step="0.1" value="2.4"><output id="rollOut">2.4°</output></label>
+        <label>Pitch simulate <input type="range" id="pitchSlider" min="-45" max="45" step="0.5" value="0"><output id="pitchOut">0°</output></label>
+      </div>
+    </article>
+
+    <article class="panel reveal">
+      <h2><span>02</span> Target mode</h2>
+      <p class="panel-sub">Ramp, roof ya solar panel ke liye target angle set karo — bubble target pe aate hi plate green ho jayegi.</p>
+      <div class="chips" id="presetChips">
+        <button type="button" data-target="0">Shelf · 0°</button>
+        <button type="button" data-target="1">Drain slope · 1°</button>
+        <button type="button" data-target="4.8">Ramp 1:12 · 4.8°</button>
+        <button type="button" data-target="15">Solar panel · 15°</button>
+        <button type="button" data-target="26.6">Roof 6/12 · 26.6°</button>
+      </div>
+      <label class="target-row">Target <input type="number" id="targetInput" min="-45" max="45" step="0.1" value="0"> °
+        <span>± tolerance</span>
+        <select id="tolSelect"><option value="0.2">0.2° tight</option><option value="0.5" selected>0.5° normal</option><option value="1">1° loose</option></select>
+      </label>
+      <div class="target-meter"><div id="targetFill"></div><span id="targetText">Target se 2.4° door</span></div>
+      <label class="check"><input type="checkbox" id="soundToggle"> Target pe beep bajao</label>
+    </article>
+
+    <article class="panel reveal">
+      <h2><span>03</span> Measurement log</h2>
+      <p class="panel-sub">Reading pakki lage to save kar lo — naam do, baad mein copy kar lo. Sab sirf isi browser mein rehta hai.</p>
+      <div class="save-row">
+        <input type="text" id="logName" maxlength="40" placeholder="Naam — jaise Kitchen shelf">
+        <button class="btn primary small" id="saveBtn" type="button">Save reading</button>
+      </div>
+      <ul class="log" id="logList"></ul>
+      <p class="empty" id="logEmpty">Abhi koi reading save nahi hai. Pehli reading save karo, yahin dikhegi.</p>
+      <div class="row-btns">
+        <button class="btn small" id="copyBtn" type="button">Copy summary</button>
+        <button class="btn small danger" id="clearBtn" type="button">Log saaf karo</button>
+      </div>
+    </article>
+
+    <article class="panel reveal how">
+      <h2><span>04</span> Sahi tareeka</h2>
+      <ol>
+        <li><b>Phone case hatao</b> — mota case reading bigaadta hai.</li>
+        <li><b>Pehle calibrate karo</b> — jaani-pehchani flat jagah pe rakh ke “Zero calibrate” dabao.</li>
+        <li><b>180° ghuma ke phir check karo</b> — dono reading same aaye to surface sach mein level hai.</li>
+        <li><b>Ye workshop-grade tool nahi hai</b> — phone sensor andaaz deta hai; load-bearing kaam ke liye asli level use karo.</li>
+      </ol>
+    </article>
+  </section>
+</main>
+<footer>LevelCraft · Sensor data phone se bahar nahi jata · Built by Siddhesh</footer>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+<script src="gsap-enhance.js" defer></script>
+</body>
+</html>
